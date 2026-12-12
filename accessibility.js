@@ -38,12 +38,17 @@ body.cl-large .bill{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!impor
 body.cl-large nav button{font-size:0.72em!important;overflow-wrap:anywhere}
 body.cl-large .big{font-size:1.85em!important}
 body.cl-large .stat{font-size:1.3em!important}
-body.cl-contrast{--bg:#000!important;--card:#080808!important;--ink:#fff!important;--muted:#fff!important;--accent:#ffe36e!important;--line:#e6e6e6!important;--hero:#101010!important;--on:#000!important;background:#000!important;color:#fff!important}
-body.cl-contrast p,body.cl-contrast label,body.cl-contrast small,body.cl-contrast .muted,body.cl-contrast .notice{color:#fff!important}
-body.cl-contrast input{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+/* High contrast in both editions; account pages use the dark theme. */
+body.cl-contrast{--bg:#000!important;--card:#080808!important;--ink:#fff!important;--muted:#fff!important;--accent:#ffe36e!important;--line:#e6e6e6!important;--hero:#101010!important;--on:#000!important;background:var(--bg)!important;color:var(--ink)!important}
+body.cl-contrast:not(.premium):has(#app){--bg:#f6fbf8!important;--card:#ffffff!important;--ink:#102b20!important;--muted:#284d3b!important;--accent:#00653c!important;--line:#739283!important;--hero:#e4f4e9!important;--on:#ffffff!important}
+body.cl-contrast p,body.cl-contrast label,body.cl-contrast small,body.cl-contrast .muted,body.cl-contrast .notice{color:var(--ink)!important}
+body.cl-contrast input{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--line)!important}
 body.cl-contrast .negative{color:#ffb3b3!important}
-body.cl-contrast a{color:#ffe36e!important}
-body.cl-contrast button.secondary,body.cl-contrast .cl-tools button{border-color:#fff!important;color:#ffe36e!important;background:#080808!important}
+body.cl-contrast:not(.premium):has(#app) .negative{color:#a52121!important}
+body.cl-contrast a{color:var(--accent)!important}
+body.cl-contrast button.secondary,body.cl-contrast .cl-tools button{border-color:var(--line)!important;color:var(--accent)!important;background:var(--card)!important}
+body.cl-contrast #cl-faq{background:var(--card)}
+body.cl-contrast:not(.premium):has(#app) .bar{background:#c6dacf}
 nav button{min-height:48px!important}
 #app button,#gate button{min-height:44px}
 #app input,#gate input{min-height:44px}
