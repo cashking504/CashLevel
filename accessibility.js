@@ -11,7 +11,7 @@ const faq=[
 ['What is APR and extra principal?','APR is the yearly cost of borrowing, shown as a percentage. Extra principal is extra money paid toward the amount you owe. Check with your lender about how extra payments are applied.'],
 ['What is net worth?','The value of what you own minus what you owe. If you own $5,000 and owe $2,000, your net worth is $3,000.'],
 ['What does investing mean?','Investing means putting money into something that may grow over time. It can also lose value. CashLevel shows examples, not guaranteed returns or instructions to buy anything.'],
-['How do I save my budget?','In the signed-in cloud dashboard, changes save automatically when you are online. Tap Save now if needed and look for Saved to cloud. Sign back in to see your saved plan. The local demo saves only in that browser and is not connected to your account.'],
+['How do I save my budget?','Changes and totals update automatically. When signed in and online, look for Saved to cloud before closing. If saving fails, CashLevel retries while the page is open. Sign back in to see your saved plan. The local demo saves only in that browser.'],
 ['I forgot my password. What do I do?','Choose Forgot password on the sign-in page. Enter your registered email and open the newest reset email in Safari. Set a new password. Never share your password or the reset link.'],
 ['What is Free versus Premium?','Free includes basic budgeting and helpful explanations. Premium adds more planning tools. Both are unlocked for testing. There is no paid subscription yet.'],
 ['Is the Money Coach real AI?','Not yet. It uses your entered numbers and simple rules to explain your plan. Live conversational AI is not enabled.'],
