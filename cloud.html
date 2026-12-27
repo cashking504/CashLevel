@@ -159,9 +159,13 @@ body.quick-screen #app .quick-heading h1{font-size:clamp(25px,7vw,32px)!importan
 #app .daily-money-quote .tag{font-size:10px!important;letter-spacing:1px;line-height:1.3}
 #app .daily-money-quote p{font-size:clamp(13px,.8em,17px);line-height:1.4;margin:4px 0 0;color:var(--ink);font-style:italic;overflow-wrap:anywhere}
 
-.home-mode{display:flex;gap:3px;margin:0 auto 12px;padding:3px;border:1px solid var(--line);border-radius:16px;background:var(--card);max-width:340px}
-.home-mode button{flex:1;min-width:0;min-height:44px;margin:0;padding:8px;border-radius:12px;background:transparent;color:var(--muted);border:0}
-.home-mode button[aria-pressed=true]{background:var(--hero);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.home-mode{display:flex;position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;margin:0 auto 12px;padding:4px;border:1px solid var(--line);border-radius:30px;background:var(--card);max-width:340px;cursor:grab}
+.home-mode::after{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);background:var(--hero);border:2px solid var(--accent);box-sizing:border-box;border-radius:28px;transform:translateX(var(--slide));transition:transform .2s ease;pointer-events:none}
+.home-mode button{position:relative;z-index:1;flex:1;min-width:0;min-height:44px;margin:0;padding:8px;border-radius:26px;background:transparent;color:var(--muted);border:0;cursor:inherit;touch-action:pan-y pinch-zoom}
+.home-mode button[aria-pressed=true]{color:var(--accent)}
+.home-mode.dragging{cursor:grabbing}
+.home-mode.dragging::after,body.cl-animate-off .home-mode::after{transition:none}
+@media(prefers-reduced-motion:reduce){.home-mode::after{transition:none}}
 .quiet-balance h1{font-size:19px;letter-spacing:0;margin:10px 0 0}
 .quiet-balance .big{font-size:clamp(30px,9vw,42px);margin:4px 0 18px}
 .quiet-balance .line{flex-wrap:wrap;overflow-wrap:anywhere}
@@ -393,7 +397,7 @@ function mountBackgroundMotion(){app.dataset.screen=tab;applyBackgroundMotion();
 let fullHome = false;
 try { fullHome = localStorage.getItem('cashlevel-home-view') === 'full'; } catch {}
 function dashboard() {
-  const switcher = '<div class="home-mode" role="group" aria-label="Home view">'+
+  const switcher = '<div class="home-mode" style="--slide:'+(fullHome?100:0)+'%" role="group" aria-label="Home view">'+
     ['Simple','Full'].map((label,i)=>'<button type="button" data-home-mode="'+i+'" aria-pressed="'+(fullHome===!!i)+'">'+label+'</button>').join('')+'</div>';
   if (fullHome) return switcher + home();
   const summary = '<section class="quiet-balance"><small>'+new Date().toLocaleString('en-US',{month:'long'})+' budget</small>'+
@@ -408,13 +412,54 @@ function dashboard() {
   return switcher + summary + action +
     '<p class="quiet-note">Beta · Use fictional amounts</p>';
 }
-app.addEventListener('click',event=>{
-  const button=event.target.closest('[data-home-mode]');
-  if (!button || tab!=='Home') return;
-  fullHome=button.dataset.homeMode==='1';
+function chooseHome(next,from) {
+  const track=app.querySelector('.home-mode');
+  if (!track || tab!=='Home') return;
+  const start=from??(fullHome?100:0);
+  fullHome=next;
   try { localStorage.setItem('cashlevel-home-view',fullHome?'full':'simple'); } catch {}
   render();
-  app.querySelector('[data-home-mode][aria-pressed="true"]')?.focus({preventScroll:true});
+  const fresh=app.querySelector('.home-mode');
+  fresh.style.setProperty('--slide',start+'%');
+  fresh.getBoundingClientRect();
+  fresh.style.setProperty('--slide',fullHome?'100%':'0%');
+  fresh.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+}
+let homeDrag=null;
+app.addEventListener('pointerdown',e=>{
+  const track=e.target.closest('.home-mode');
+  if (!track || e.button!==0 || !e.isPrimary) return;
+  homeDrag={track,id:e.pointerId,x:e.clientX,start:fullHome?100:0,travel:Math.max(1,(track.clientWidth-8)/2)};
+  e.target.setPointerCapture(e.pointerId);
+});
+app.addEventListener('pointermove',e=>{
+  const d=homeDrag;
+  if (!d || d.id!==e.pointerId) return;
+  const dx=e.clientX-d.x;
+  if (d.pos===undefined && Math.abs(dx)<5) return;
+  d.pos=Math.max(0,Math.min(100,d.start+100*dx/d.travel));
+  d.track.classList.add('dragging');
+  d.track.style.setProperty('--slide',d.pos+'%');
+});
+function finishHomeDrag(e){
+  const d=homeDrag;
+  if (!d || d.id!==e.pointerId) return;
+  homeDrag=null;
+  d.track.classList.remove('dragging');
+  if (d.pos===undefined) return;
+  if (e.type==='pointerup' && d.track.isConnected) {
+    chooseHome(d.pos>=50,d.pos);
+  } else d.track.style.setProperty('--slide',d.start+'%');
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture']) app.addEventListener(type,finishHomeDrag);
+app.addEventListener('click',event=>{
+  const button=event.target.closest('[data-home-mode]');
+  if (button && button.isConnected) chooseHome(button.dataset.homeMode==='1');
+});
+app.addEventListener('keydown',e=>{
+  if (!e.target.closest('.home-mode') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  chooseHome(e.key==='ArrowRight');
 });
 function render(){app.classList.toggle('quiet-home',tab==='Home'&&!fullHome);if((tab==='Invest'||tab==='Purchase')&&!s.premium)tab='Home';const oldChat=app.querySelector('.ai-chat'),oldTop=oldChat?.scrollTop||0,settingsOpen=!!app.querySelector('#coach-settings[open]'),bankToolsOpen=!!app.querySelector('#bank-tools[open]');document.body.classList.toggle('quick-screen',!!account&&(tab==='Home'||(tab==='Budget'&&budgetMode==='overview')||(tab==='Goals'&&goalsMode==='overview')));document.body.classList.toggle('coach-screen',tab==='Coach'&&!!account&&s.premium);applyAppearance();nav.classList.toggle('free-nav',!s.premium);document.getElementById('edition').textContent=s.premium?'Premium · beta':'Standard · free';document.getElementById('switch').textContent='⚙ Settings';app.innerHTML=({Home:dashboard,City:cityDetails,Budget:budget,Invest:invest,Coach:coach,Goals:goals,Missions:missions,Settings:settingsPage,BankSettings:sampleBankSettings,Purchase:purchasePage}[tab])()+(!storageOK?'<p class="notice">Storage unavailable. Changes may not persist.</p>':'');nav.innerHTML=[['Home','⌂'],['Budget','▤'],['Invest','↗'],['Coach','◎'],['Goals','◇']].filter(x=>s.premium||x[0]!=='Invest').map(x=>'<button data-tab="'+x[0]+'" class="'+(x[0]===tab||(tab==='City'&&x[0]==='Home')?'active':'')+'"><b>'+x[1]+'</b>'+x[0]+(!s.premium&&x[0]==='Coach'?' ◆':'')+'</button>').join('');mountBackgroundMotion();mountInvestmentQuote();if(tab==='Budget'&&budgetMode==='bank'&&bankToolsOpen){const d=app.querySelector('#bank-tools');if(d)d.open=true}if(tab==='Coach'&&s.premium){const d=app.querySelector('#coach-settings');if(d&&settingsOpen&&!coachVoiceActive)d.open=true;refreshCoachVoiceOptions();updateCoachVoice();const chat=app.querySelector('.ai-chat');if(chat){chat.scrollTop=coachScrollPending?chat.scrollHeight:oldTop;coachScrollPending=false}}if(tab==='Home'||tab==='City'||tab==='Goals')checkSavingsReward()}
 let totalsTimer=null;function queueTotals(){clearTimeout(totalsTimer);totalsTimer=setTimeout(refreshTotals,120)}
