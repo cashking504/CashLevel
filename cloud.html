@@ -159,9 +159,11 @@ body.quick-screen #app .quick-heading h1{font-size:clamp(25px,7vw,32px)!importan
 #app .daily-money-quote .tag{font-size:10px!important;letter-spacing:1px;line-height:1.3}
 #app .daily-money-quote p{font-size:clamp(13px,.8em,17px);line-height:1.4;margin:4px 0 0;color:var(--ink);font-style:italic;overflow-wrap:anywhere}
 
-.home-mode{display:flex;position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;margin:0 auto 12px;padding:4px;border:1px solid var(--line);border-radius:30px;background:var(--card);max-width:340px;cursor:grab}
-.home-mode::after{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);background:var(--hero);border:2px solid var(--accent);box-sizing:border-box;border-radius:28px;transform:translateX(var(--slide));transition:transform .2s ease;pointer-events:none}
-.home-mode button{position:relative;z-index:1;flex:1;min-width:0;min-height:44px;margin:0;padding:8px;border-radius:26px;background:transparent;color:var(--muted);border:0;cursor:inherit;touch-action:pan-y pinch-zoom}
+.home-mode{display:flex;position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;margin:0 auto 4px;padding:0 4px;max-width:204px;cursor:grab}
+.home-mode::before{content:"";position:absolute;inset:4px 0;border:1px solid var(--line);border-radius:24px;background:var(--card);pointer-events:none}
+body.cl-large .home-mode{max-width:270px}
+.home-mode::after{content:"";position:absolute;inset:7px auto 7px 4px;width:calc(50% - 4px);background:var(--hero);border:1px solid var(--accent);box-sizing:border-box;border-radius:28px;transform:translateX(var(--slide));transition:transform .2s ease;pointer-events:none}
+.home-mode button{position:relative;z-index:1;flex:1;min-width:0;min-height:44px;margin:0;padding:5px 4px;font-size:14px;border-radius:26px;background:transparent;color:var(--muted);border:0;cursor:inherit;touch-action:pan-y pinch-zoom}
 .home-mode button[aria-pressed=true]{color:var(--accent)}
 .home-mode.dragging{cursor:grabbing}
 .home-mode.dragging::after,body.cl-animate-off .home-mode::after{transition:none}
