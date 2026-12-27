@@ -33,13 +33,21 @@ const Payday = (() => {
       line(difference < 0 ? 'Shortfall' : 'Left after these bills', money(Math.abs(difference)/100))+
       '<small>Based on three fictional months. Estimates use the latest payment. Other spending and savings are excluded. Your plan stays unchanged.</small>';
   }
-  function panel(local = false) {
+  function totals(local) {
     const now = new Date(), month = monthKey(now);
     const items = s.bills.map((bill,i) => ({bill,i}));
     if (local && num(s.oneTime)) items.push({bill:{name:'One-time bills',amount:s.oneTime,paidMonth:s.oneTimePaid},i:'once'});
     const active = items.filter(x => cents(x.bill.amount));
     const unpaid = active.filter(x => x.bill.paidMonth !== month);
     const total = unpaid.reduce((n,x) => n+cents(x.bill.amount),0);
+    return {now,month,active,unpaid,total};
+  }
+  function unpaidLabel(local) {
+    const {active,total} = totals(local);
+    return active.length ? money(total/100)+' unpaid' : 'Plan this month’s bills';
+  }
+  function panel(local = false) {
+    const {now,month,active,unpaid,total} = totals(local);
     return `<section id="payday" data-month="${month}" data-local="${local}" style="min-width:0;overflow-wrap:anywhere">
       <div class="tag">SMART PAYDAY · ${now.toLocaleString('en-US',{month:'long'}).toUpperCase()}</div>
       <h2 aria-live="polite">${active.length ? money(total/100)+' unpaid' : 'Plan this month’s bills'}</h2>
@@ -56,7 +64,11 @@ const Payday = (() => {
   }
   function refresh() {
     const card = document.getElementById('payday');
-    if (card) card.outerHTML = panel(card.dataset.local==='true');
+    if (!card) return;
+    const local = card.dataset.local==='true';
+    card.outerHTML = panel(local);
+    const label = document.querySelector('[data-unpaid]');
+    if (label) label.textContent = unpaidLabel(local);
   }
   document.addEventListener('change', e => {
     const t = e.target, card = t.closest('#payday');
@@ -81,6 +93,6 @@ const Payday = (() => {
   }
   document.addEventListener('visibilitychange',checkMonth);
   setInterval(checkMonth,60000);
-  return {panel, analyze};
+  return {panel, analyze, unpaidLabel};
 })();
 window.PaydayPanel = Payday.panel;
