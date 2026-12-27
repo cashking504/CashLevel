@@ -159,15 +159,12 @@ body.quick-screen #app .quick-heading h1{font-size:clamp(25px,7vw,32px)!importan
 #app .daily-money-quote .tag{font-size:10px!important;letter-spacing:1px;line-height:1.3}
 #app .daily-money-quote p{font-size:clamp(13px,.8em,17px);line-height:1.4;margin:4px 0 0;color:var(--ink);font-style:italic;overflow-wrap:anywhere}
 
-.home-mode{display:flex;position:relative;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;margin:0 auto 4px;padding:0 4px;max-width:204px;cursor:grab}
-.home-mode::before{content:"";position:absolute;inset:4px 0;border:1px solid var(--line);border-radius:24px;background:var(--card);pointer-events:none}
-body.cl-large .home-mode{max-width:270px}
-.home-mode::after{content:"";position:absolute;inset:7px auto 7px 4px;width:calc(50% - 4px);background:var(--hero);border:1px solid var(--accent);box-sizing:border-box;border-radius:28px;transform:translateX(var(--slide));transition:transform .2s ease;pointer-events:none}
-.home-mode button{position:relative;z-index:1;flex:1;min-width:0;min-height:44px;margin:0;padding:5px 4px;font-size:14px;border-radius:26px;background:transparent;color:var(--muted);border:0;cursor:inherit;touch-action:pan-y pinch-zoom}
-.home-mode button[aria-pressed=true]{color:var(--accent)}
-.home-mode.dragging{cursor:grabbing}
-.home-mode.dragging::after,body.cl-animate-off .home-mode::after{transition:none}
-@media(prefers-reduced-motion:reduce){.home-mode::after{transition:none}}
+#app button.home-mode{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 4px;margin:0 0 6px;background:transparent;border:0;color:var(--ink);font:600 16px/1.3 system-ui;cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.home-mode .view-track{display:block;position:relative;flex:0 0 60px;height:30px;border-radius:18px;background:#68686e;pointer-events:none;transition:background .18s}
+.home-mode[aria-checked=true] .view-track{background:#15975b}
+.home-mode .view-track::after{content:"";position:absolute;top:3px;left:3px;width:32px;height:24px;border-radius:16px;background:white;box-shadow:0 1px 4px #0004;transform:translateX(var(--slide));transition:transform .18s ease-out}
+.home-mode.dragging .view-track::after{transition:none}
+@media(prefers-reduced-motion:reduce){.home-mode .view-track,.home-mode .view-track::after{transition:none}}
 .quiet-balance h1{font-size:19px;letter-spacing:0;margin:10px 0 0}
 .quiet-balance .big{font-size:clamp(30px,9vw,42px);margin:4px 0 18px}
 .quiet-balance .line{flex-wrap:wrap;overflow-wrap:anywhere}
@@ -399,8 +396,7 @@ function mountBackgroundMotion(){app.dataset.screen=tab;applyBackgroundMotion();
 let fullHome = false;
 try { fullHome = localStorage.getItem('cashlevel-home-view') === 'full'; } catch {}
 function dashboard() {
-  const switcher = '<div class="home-mode" style="--slide:'+(fullHome?100:0)+'%" role="group" aria-label="Home view">'+
-    ['Simple','Full'].map((label,i)=>'<button type="button" data-home-mode="'+i+'" aria-pressed="'+(fullHome===!!i)+'">'+label+'</button>').join('')+'</div>';
+  const switcher = '<button type="button" role="switch" class="home-mode" aria-checked="'+fullHome+'" style="--slide:'+(fullHome?22:0)+'px">Full view<span class="view-track" aria-hidden="true"></span></button>';
   if (fullHome) return switcher + home();
   const summary = '<section class="quiet-balance"><small>'+new Date().toLocaleString('en-US',{month:'long'})+' budget</small>'+
     '<h1>'+(left()<0?'Over budget':'Left in your plan')+'</h1><div class="big '+(left()<0?'negative':'')+'">'+money(Math.abs(left()))+'</div>'+
@@ -422,16 +418,16 @@ function chooseHome(next,from) {
   try { localStorage.setItem('cashlevel-home-view',fullHome?'full':'simple'); } catch {}
   render();
   const fresh=app.querySelector('.home-mode');
-  fresh.style.setProperty('--slide',start+'%');
+  fresh.style.setProperty('--slide',start*.22+'px');
   fresh.getBoundingClientRect();
-  fresh.style.setProperty('--slide',fullHome?'100%':'0%');
-  fresh.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  fresh.style.setProperty('--slide',fullHome?'22px':'0px');
+  fresh.focus({preventScroll:true});
 }
 let homeDrag=null;
 app.addEventListener('pointerdown',e=>{
   const track=e.target.closest('.home-mode');
   if (!track || e.button!==0 || !e.isPrimary) return;
-  homeDrag={track,id:e.pointerId,x:e.clientX,start:fullHome?100:0,travel:Math.max(1,(track.clientWidth-8)/2)};
+  homeDrag={track,id:e.pointerId,x:e.clientX,start:fullHome?100:0,travel:22};
   e.target.setPointerCapture(e.pointerId);
 });
 app.addEventListener('pointermove',e=>{
@@ -441,7 +437,7 @@ app.addEventListener('pointermove',e=>{
   if (d.pos===undefined && Math.abs(dx)<5) return;
   d.pos=Math.max(0,Math.min(100,d.start+100*dx/d.travel));
   d.track.classList.add('dragging');
-  d.track.style.setProperty('--slide',d.pos+'%');
+  d.track.style.setProperty('--slide',d.pos*.22+'px');
 });
 function finishHomeDrag(e){
   const d=homeDrag;
@@ -451,12 +447,12 @@ function finishHomeDrag(e){
   if (d.pos===undefined) return;
   if (e.type==='pointerup' && d.track.isConnected) {
     chooseHome(d.pos>=50,d.pos);
-  } else d.track.style.setProperty('--slide',d.start+'%');
+  } else d.track.style.setProperty('--slide',d.start*.22+'px');
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture']) app.addEventListener(type,finishHomeDrag);
 app.addEventListener('click',event=>{
-  const button=event.target.closest('[data-home-mode]');
-  if (button && button.isConnected) chooseHome(button.dataset.homeMode==='1');
+  const button=event.target.closest('.home-mode');
+  if (button && button.isConnected) chooseHome(!fullHome);
 });
 app.addEventListener('keydown',e=>{
   if (!e.target.closest('.home-mode') || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
